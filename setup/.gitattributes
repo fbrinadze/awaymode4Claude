@@ -1,6 +1,5 @@
-# Line-ending rules live here only. The repo root has no .gitattributes, so no rule can
-# apply to plugin/ (the plugin directory checks for that). Plugin files are stored as LF.
-# Windows PowerShell 5.1 needs CRLF in these installers.
-*.ps1 text eol=crlf
-# Shell scripts must stay LF after a Windows checkout.
-*.sh text eol=lf
+# No text= or eol= settings anywhere in this repo: the plugin directory flags any
+# line-ending rule. "-text" tells Git to store and check out these files byte for byte.
+# The PowerShell installers are committed with CRLF (Windows PowerShell 5.1); create-app.sh with LF.
+*.ps1 -text
+*.sh -text
