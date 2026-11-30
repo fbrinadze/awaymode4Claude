@@ -184,6 +184,46 @@ test("an id older than wait_minutes is not approved by yes <id>", async () => {
   expect(i1.verdicts()).toEqual([]);
 });
 
+const vacationOn = (h: ReturnType<typeof pair>, on = true) =>
+  withStore(h.dir, h.clock.t, (s) => void (s.projects[KEY]!.vacation = on ? { since: T, lastCheckinAt: T, finished: 0 } : undefined));
+
+test("a vacation approval is still approvable after wait_minutes", async () => {
+  const h = pair();
+  const i1 = h.mk("I1");
+  await i1.call("set_away", { on: true });
+  vacationOn(h);
+  expiredPermission(h, { needsMore: false });
+  h.clock.t += 3 * 3_600_000;
+  i1.fake.reply("yes abcde", h.clock.t);
+  await i1.away.pollOnce();
+  expect(i1.verdicts()).toHaveLength(1);
+  expect((i1.verdicts()[0]!.params as any).behavior).toBe("allow");
+});
+
+test("a non-vacation approval still expires", async () => {
+  const h = pair();
+  const i1 = h.mk("I1");
+  await i1.call("set_away", { on: true });
+  expiredPermission(h, { needsMore: false });
+  h.clock.t += 3 * 3_600_000;
+  i1.fake.reply("yes abcde", h.clock.t);
+  await i1.away.pollOnce();
+  expect(i1.verdicts()).toEqual([]);
+});
+
+test("when vacation ends the normal cutoff applies again", async () => {
+  const h = pair();
+  const i1 = h.mk("I1");
+  await i1.call("set_away", { on: true });
+  vacationOn(h);
+  expiredPermission(h, { needsMore: false });
+  h.clock.t += 3 * 3_600_000;
+  vacationOn(h, false);
+  i1.fake.reply("yes abcde", h.clock.t);
+  await i1.away.pollOnce();
+  expect(i1.verdicts()).toEqual([]);
+});
+
 test("a bare yes with one expired permission is not approved", async () => {
   const h = pair();
   const i1 = h.mk("I1");

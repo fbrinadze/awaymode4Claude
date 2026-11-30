@@ -80,7 +80,7 @@ function takeCheckin(c: CheckinCtx, now: number): { text: string; prev: { at: nu
     const p = s.projects[c.key];
     if (!p?.vacation || p.ownerInstance !== c.instance || p.awayUntil <= now) return null;
     if (dueCheckin(c.times, p.vacation.lastCheckinAt, now) === null) return null;
-    const cutoff = permCutoff(now, c.waitMinutes); // expired approvals can't be answered any more
+    const cutoff = permCutoff(now, c.waitMinutes, p.vacation); // on vacation every approval is still answerable
     const text = checkinText({ ...p, permissions: p.permissions.filter((x) => x.at > cutoff) }, now);
     const prev = { at: p.vacation.lastCheckinAt, finished: p.vacation.finished };
     p.vacation.lastCheckinAt = now;

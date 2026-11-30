@@ -2,6 +2,11 @@
 
 All notable changes are listed here. Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.4.0] - 2026-11-29
+
+### Changed
+- **Approvals wait for you on vacation.** While a project is on vacation, a permission request no longer expires after `wait_minutes`: `yes <id>` works for the whole trip, and every check-in lists all approvals still waiting. (A live test confirmed Claude Code accepts a verdict sent hours later.) Outside vacation, approvals expire as before, and unanswered questions still follow `end_of_day_action`.
+
 ## [1.3.0] - 2026-11-27
 
 ### Added
@@ -16,7 +21,6 @@ All notable changes are listed here. Format follows [Keep a Changelog](https://k
 - No away period, vacation or not, can last longer than 30 days. Longer requests are refused with "Away mode can last at most 30 days."
 
 ### Known
-- Approvals don't yet wait for the whole trip: an unanswered approval still follows `wait_minutes` and `end_of_day_action`. The check-in lists what is waiting.
 - A missed check-in means the PC or Claude Code stopped (sleep, power, network, or a closed session).
 
 ## [1.2.0] - 2026-11-27
