@@ -10,6 +10,8 @@
 
 **Answer Claude Code from your phone.** When Claude has a question, needs permission, finishes a task or gets stuck, it messages you in **Microsoft Teams**. Your reply goes straight back into the session, so the work keeps moving while you're in a meeting, at lunch or on holiday.
 
+![Claude asks for approval, the card arrives on your phone, you reply "yes kqzta", and Claude carries on and reports when it's done](docs/demo/away-mode-demo.gif)
+
 - **No Teams admin needed.** The [workflow route](docs/SETUP.md#no-teams-admin-use-the-workflow-route) uses a Power Automate flow you make yourself. No IT ticket and no Azure subscription.
 - **Approve from Teams.** Reply `yes abcde` to let Claude run a command. Risky commands you list stay terminal-only.
 - **Away for days.** [Vacation mode](#vacation-mode) sends check-ins at your times and keeps the PC awake.
