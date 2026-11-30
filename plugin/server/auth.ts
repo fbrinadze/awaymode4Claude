@@ -85,6 +85,15 @@ export function createAuth(cfg: AuthConfig, net: Net, store: SecretStore, now: (
     throw new Error("The sign-in code expired. Run /away-mode:setup again.");
   }
 
+  /** Browser sign-in (PKCE): trades the pasted-back authorization code for tokens. */
+  async function redeemCode(code: string, verifier: string, redirectUri: string): Promise<void> {
+    const body = form({
+      grant_type: "authorization_code", client_id: cfg.clientId, code, code_verifier: verifier,
+      redirect_uri: redirectUri, scope: cfg.scopes,
+    });
+    await keep(await call(net, `${base}/token`, body));
+  }
+
   async function graphToken(): Promise<string> {
     if (graph && graph.expiresAt > now()) return graph.token;
     const refresh = await store.get(REFRESH);
@@ -121,5 +130,5 @@ export function createAuth(cfg: AuthConfig, net: Net, store: SecretStore, now: (
     await store.delete(REFRESH);
   }
 
-  return { startDeviceCode, finishDeviceCode, graphToken, botToken, signOut };
+  return { cfg, authorizeBase: `${base}/authorize`, startDeviceCode, finishDeviceCode, redeemCode, graphToken, botToken, signOut };
 }

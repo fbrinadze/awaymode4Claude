@@ -1,11 +1,11 @@
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
 import type { Adapter } from "./adapters/adapter.ts";
 import { saveTeams, teamsAdapter, type TeamsConfig } from "./adapters/teams.ts";
 import type { Auth, DeviceCode } from "./auth.ts";
 import { bearer, call, type Json, type Net } from "./http.ts";
 import type { Tool } from "./mcp.ts";
 import type { Ctx } from "./tools.ts";
+import { finishBrowser, startBrowserSignIn } from "./browser-auth.ts";
+import { savePending, takePending } from "./pending.ts";
 import { consentHelp, finishWorkflow } from "./setup-workflow.ts";
 
 export interface SetupDeps {
@@ -33,28 +33,9 @@ const WORKFLOW_NOT_CONFIGURED =
 const NOT_ADDED =
   "The Away Mode app isn't added in Teams yet. In Teams open Apps > Manage your apps > Upload a custom app and pick away-mode-teams.zip (or Add it from your organization's apps). Then call setup with step \"finish\" again.";
 const DESCRIPTION =
-  'Connect Away Mode to Microsoft Teams, in order: "start" (returns a sign-in code to show the user), "finish" (after they sign in: finds the chat and sends a test message), "verify" (after they reply hi). "cancel" removes a saved sign-in.';
+  'Connect Away Mode to Microsoft Teams, in order: "start" (returns a sign-in code to show the user, or with method browser a sign-in link), "finish" (after they sign in: finds the chat and sends a test message), "verify" (after they reply hi). "cancel" removes a saved sign-in.';
 
-// ponytail: the device code is a short-lived credential (about 15 min). It's kept 0600 in plugin
-// data only so a closed terminal doesn't lose pairing, and it's deleted the moment it's read.
-const deviceFile = (dir: string) => join(dir, "device.json");
-
-function savePending(dir: string, dc: DeviceCode): void {
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(deviceFile(dir), JSON.stringify(dc), { mode: 0o600 });
-}
-
-/** The saved code, if still valid. Always removes the file: a code is only ever used once. */
-function takePending(dir: string, now: number): DeviceCode | null {
-  try {
-    const dc = JSON.parse(readFileSync(deviceFile(dir), "utf8")) as DeviceCode;
-    return dc.expiresAt > now ? dc : null;
-  } catch {
-    return null;
-  } finally {
-    rmSync(deviceFile(dir), { force: true });
-  }
-}
+const DEVICE_FILE = "device.json";
 
 /** Bot route: finds the bot chat, switches to Teams and sends a test message. */
 async function finishBot(d: SetupDeps, auth: Auth): Promise<string> {
@@ -106,7 +87,7 @@ export function setupTool(d: SetupDeps): Tool {
 
   /** Completes a pending sign-in, here or saved by an earlier session. A consent refusal is explained. */
   async function signIn(auth: Auth): Promise<void> {
-    const dc = pending ?? takePending(d.dir, d.ctx.deps.now());
+    const dc = pending ?? takePending<DeviceCode>(d.dir, DEVICE_FILE, d.ctx.deps.now());
     pending = null;
     if (dc) await auth.finishDeviceCode(dc).catch((e) => { throw consentHelp(e) ?? e; });
   }
@@ -118,21 +99,25 @@ export function setupTool(d: SetupDeps): Tool {
       type: "object",
       properties: {
         step: { type: "string", enum: ["start", "finish", "verify", "cancel"] },
+        method: { type: "string", enum: ["device", "browser"], description: 'Sign-in on "start": a code to type (default) or a browser link. Browser needs the user\'s own sign-in app.' },
+        redirect_url: { type: "string", description: 'With method "browser" on "finish": the whole address the browser landed on after sign-in.' },
         accept_scopes: { type: "boolean", description: "Workflow route only: the user read the sign-in warning and wants to continue." },
       },
       required: ["step"],
     },
     async run(a) {
       const auth = ready(d);
+      if (a.step === "start" && a.method === "browser") return startBrowserSignIn(auth, d.dir, d.ctx.deps.now());
       if (a.step === "start") {
         pending = await auth.startDeviceCode();
-        savePending(d.dir, pending);
+        savePending(d.dir, DEVICE_FILE, pending);
         return `Show the user this exactly: ${pending.message}\nWhen they say they've signed in, call setup with step "finish".`;
       }
       if (a.step === "cancel") return auth.signOut().then(() => "The saved Microsoft sign-in was removed. Run setup again when you're ready.");
       if (a.step === "verify") return verify(d);
       if (a.step !== "finish") throw new Error('step must be "start", "finish", "verify" or "cancel".');
-      await signIn(auth);
+      if (typeof a.redirect_url === "string" && a.redirect_url) await finishBrowser(auth, d.dir, d.ctx.deps.now(), a.redirect_url);
+      else await signIn(auth);
       return d.workflow ? finishWorkflow(d, auth, d.workflow, a.accept_scopes === true) : finishBot(d, auth);
     },
   };

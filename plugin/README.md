@@ -22,7 +22,7 @@ Everything below starts on your computer. Away Mode opens no ports, needs no tun
   - Bun runs `server/index.ts`, the channel server, and `hooks/hook.ts`, the hooks.
   - While vacation mode is on, it keeps the computer awake. On Windows that's the `SetThreadExecutionState` system call. On macOS it's `caffeinate`, plus `pmset -g batt` to check for a battery. On Linux it's `systemd-inhibit`, which stops by itself if the server stops.
   - Nothing else is started, and nothing is downloaded or installed at run time.
-- **Microsoft sign-in** (`login.microsoftonline.com`): a device-code sign-in for your own account, to read your replies.
+- **Microsoft sign-in** (`login.microsoftonline.com`): a device-code sign-in for your own account, to read your replies. Or, if your organisation blocks device codes, a browser sign-in: you sign in on Microsoft's page and paste the blank page's address back (a one-time code redeemed with a secret kept in the plugin's data folder for a few minutes, never stored after). Nothing listens on your computer.
   - Bot route scopes: `User.Read`, `Chat.Read`, `TeamsAppInstallation.ReadWriteSelfForUser`.
   - Workflow route scopes: `User.Read`, `Chat.Read`.
   - On the bot route, it also gets a bot token (`api.botframework.com`) with the bot secret you configure.

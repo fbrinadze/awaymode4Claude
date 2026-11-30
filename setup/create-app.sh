@@ -9,6 +9,9 @@
 #        ./create-app.sh --workflow   (no-admin route: app registration only, no secret or bot)
 set -euo pipefail
 
+# Microsoft's own blank page: browser sign-in pastes its address back, so no listener is needed.
+REDIRECT=https://login.microsoftonline.com/common/oauth2/nativeclient
+
 if [ "${1:-}" = "--workflow" ]; then
   TENANT="$(az account show --query tenantId -o tsv)"
   UPN="$(az account show --query user.name -o tsv)"
@@ -16,10 +19,10 @@ if [ "${1:-}" = "--workflow" ]; then
   Q="'"
   WF_ID="$(az ad app list --filter "displayName eq '${WF_NAME//$Q/$Q$Q}'" --query "[0].appId" -o tsv)"
   if [ -n "$WF_ID" ]; then
-    az ad app update --id "$WF_ID" --is-fallback-public-client true >/dev/null
+    az ad app update --id "$WF_ID" --is-fallback-public-client true --public-client-redirect-uris "$REDIRECT" >/dev/null
   else
     WF_ID="$(az ad app create --display-name "$WF_NAME" --sign-in-audience AzureADMyOrg \
-      --is-fallback-public-client true --query appId -o tsv)"
+      --is-fallback-public-client true --public-client-redirect-uris "$REDIRECT" --query appId -o tsv)"
   fi
   if [ -z "$(az ad sp list --filter "appId eq '$WF_ID'" --query "[0].id" -o tsv)" ]; then
     az ad sp create --id "$WF_ID" >/dev/null
@@ -47,11 +50,11 @@ echo "Tenant: $TENANT"
 # Exact name match: --display-name is a prefix match and could pick "away-mode-dev" or similar.
 APP_ID="$(az ad app list --filter "displayName eq '$NAME'" --query "[0].appId" -o tsv)"
 if [ -n "$APP_ID" ]; then
-  az ad app update --id "$APP_ID" --is-fallback-public-client true >/dev/null
+  az ad app update --id "$APP_ID" --is-fallback-public-client true --public-client-redirect-uris "$REDIRECT" >/dev/null
   echo "App registration: $APP_ID (existing)"
 else
   APP_ID="$(az ad app create --display-name "$NAME" --sign-in-audience AzureADMyOrg \
-    --is-fallback-public-client true --query appId -o tsv)"
+    --is-fallback-public-client true --public-client-redirect-uris "$REDIRECT" --query appId -o tsv)"
   echo "App registration: $APP_ID (new)"
 fi
 if [ -z "$(az ad sp list --filter "appId eq '$APP_ID'" --query "[0].id" -o tsv)" ]; then

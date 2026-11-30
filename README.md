@@ -289,7 +289,7 @@ Start with `/away-mode:doctor`. It checks Bun, the plugin, your settings, sign-i
 | "not on the approved allowlist" | Use the development flag, or ask your admin to add Away Mode to `allowedChannelPlugins` |
 | Away Mode's tools are missing, or `bun` isn't found | Start Claude Code with the channel flag. On Windows, rerun `setup\install.ps1` to refresh the Bun link. If the installer said Bun wasn't linked, quit your terminal app completely and open it again |
 | No Teams message | Run `/away-mode:status`. Check that away mode is on and the session is still running. A sleeping laptop stops the session |
-| Sign-in blocked | Your tenant may block device-code sign-in. Browser sign-in isn't available yet |
+| Sign-in blocked | Your tenant may block device-code sign-in. Use browser sign-in: ask Claude for it during setup (needs your own sign-in app; rerun the installer first so it gets the redirect) |
 | "isn't added in Teams yet" | Upload `away-mode-teams.zip` in Teams (**Apps → Manage your apps**), then run `/away-mode:setup` again |
 | "sign-in has expired" | Run `/away-mode:setup` again. Microsoft ends idle sign-ins after a while, or when your password changes |
 | Reply not picked up | Reply in the **Away Mode** chat, not your own notes. If several projects are away, start with `@project` |
@@ -308,7 +308,7 @@ Start with `/away-mode:doctor`. It checks Bun, the plugin, your settings, sign-i
 Next:
 
 - [ ] Listing in Anthropic's plugin directory (submit the prepared plugin)
-- [ ] Browser sign-in, for organisations that block device-code sign-in
+- [x] Browser sign-in, for organisations that block device-code sign-in
 - [ ] One-command installer for macOS and Linux (setup there is manual today)
 
 ## Contributing
