@@ -8,21 +8,30 @@
 [![Teams admin: not required](https://img.shields.io/badge/Teams%20admin-not%20required-success)](docs/SETUP.md)
 [![Vacation mode](https://img.shields.io/badge/vacation%20mode-v1.3-8A2BE2)](#vacation-mode)
 
-Step away from your desk and keep your Claude Code session moving. When Claude has a question, needs permission, finishes a task, or gets stuck, it messages you in **Microsoft Teams**. Your reply goes straight back into the session.
+**Answer Claude Code from your phone.** When Claude has a question, needs permission, finishes a task or gets stuck, it messages you in **Microsoft Teams**. Your reply goes straight back into the session, so the work keeps moving while you're in a meeting, at lunch or on holiday.
+
+- **No Teams admin needed.** The [workflow route](docs/SETUP.md#no-teams-admin-use-the-workflow-route) uses a Power Automate flow you make yourself. No IT ticket and no Azure subscription.
+- **Approve from Teams.** Reply `yes abcde` to let Claude run a command. Risky commands you list stay terminal-only.
+- **Away for days.** [Vacation mode](#vacation-mode) sends check-ins at your times and keeps the PC awake.
 
 > **Status: v1.3.0.** Stable on Windows with Microsoft Teams. It is built on Claude Code [channels](https://code.claude.com/docs/en/channels), which are a research preview, so Claude Code needs a launch flag (see [Quick start](#quick-start)). See [CHANGELOG.md](CHANGELOG.md).
 
 ```text
 Away Mode                                        1:12 PM
-[Claude · order-portal] Question
-Should the export include archived orders?
-Reply 1 = yes, 2 = no, or type an answer.
+[Claude · order-portal] Permission needed
+Bash: Run the staging migration
+npm run migrate -- --env staging
+Reply "yes kqzta" or "no kqzta".
 
                                            You   1:20 PM
-                                                       2
+                                                yes kqzta
 
 Away Mode                                        1:20 PM
-[Claude · order-portal] Got it, excluding archived orders.
+[Claude · order-portal] Approved.
+
+Away Mode                                        1:41 PM
+[Claude · order-portal] Done
+Staging migrated, 3 tables changed, tests pass.
 ```
 
 ## Contents
