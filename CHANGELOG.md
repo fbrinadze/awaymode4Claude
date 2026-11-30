@@ -2,6 +2,11 @@
 
 All notable changes are listed here. Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.4.3] - 2026-11-30
+
+### Fixed
+- **Plugin directory validation, third pass.** No `.gitattributes` in the repo sets `text` or `eol` any more. `setup/.gitattributes` uses `-text`, the form the directory recommends, and the PowerShell installers are committed with CRLF line endings, so they check out byte for byte. The plugin's files and behaviour are unchanged.
+
 ## [1.4.2] - 2026-11-30
 
 ### Fixed
