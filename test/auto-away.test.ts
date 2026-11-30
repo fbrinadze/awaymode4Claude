@@ -7,7 +7,8 @@ import { createAway } from "../plugin/server/away.ts";
 import type { Json } from "../plugin/server/mcp.ts";
 import { projectKey } from "../plugin/server/project.ts";
 import { isAway, load } from "../plugin/server/state.ts";
-import { withStore } from "../plugin/server/store.ts";
+import { decide } from "../plugin/hooks/hook.ts";
+import { readStore, withStore } from "../plugin/server/store.ts";
 import { FakeAdapter } from "./fake-adapter.ts";
 
 const T = Date.parse("2026-11-26T18:00:00Z");
@@ -121,4 +122,12 @@ test("install.ps1 has -AutoAwayMinutes saved only when passed, and keeps CRLF", 
   expect(ps).not.toMatch(/\$AutoAwayMinutes\s*=\s*\d/);
   expect(ps).toContain('$PSBoundParameters.ContainsKey("AutoAwayMinutes")');
   expect(ps.split("\n").slice(0, -1).every((l) => l.endsWith("\r"))).toBe(true);
+});
+
+test("an auto start still demands the finished note at the next Stop", async () => {
+  const s = setup(10, { ms: 10 * MIN });
+  await s.away.autoAway();
+  const p = readStore(s.dir, T).projects[projectKey("/a")]!;
+  const r = decide({ hook_event_name: "Stop", stop_hook_active: false }, p, T + MIN);
+  expect(JSON.parse(r.stdout!)).toMatchObject({ decision: "block" });
 });

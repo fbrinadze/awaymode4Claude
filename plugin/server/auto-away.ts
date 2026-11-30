@@ -1,5 +1,5 @@
 // Turn away mode on after N idle minutes. Shaped like keepawake-tick.ts: one closure per server, called every 30 s.
-import { withStore } from "./store.ts";
+import { readStore } from "./store.ts";
 import type { Ctx } from "./tools.ts";
 import { clock, resolveUntil } from "./when.ts";
 
@@ -33,13 +33,14 @@ export const autoAwayLine = (minutes: number, idle: () => number | null): string
   minutes > 0 ? [idle() === null ? "! auto-away: not supported on this OS" : `auto-away: after ${minutes} idle minutes`] : [];
 
 export const anyAway = (dir: string, now: number): boolean =>
-  withStore(dir, now, (s) => Object.values(s.projects).some((p) => p.awayUntil > now));
+  Object.values(readStore(dir, now).projects).some((p) => p.awayUntil > now); // lock-free: this runs every 30 s
 
 /** The same steps as set_away with the default end, then tell Teams and Claude. */
 export async function startAuto(c: Ctx, minutes: number, channel: (content: string, meta: Record<string, string>) => void): Promise<void> {
   const now = c.deps.now();
   const until = resolveUntil({}, now, c.deps.hours, c.deps.returnTime);
   for (const note of c.startAway(until)) await c.say(note, "recap");
+  c.update((s) => void (s.awayStartedAt = 0)); // the user didn't just say "going away": the Stop hook must still demand a finished note
   c.startPolling();
   channel(`Away Mode turned on automatically after ${minutes} idle minutes, until ${clock(until, now)}; use ask and notify.`, { kind: "away" });
   await c.say(`Turned on automatically after ${minutes} idle minutes.`);
