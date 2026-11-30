@@ -1,3 +1,6 @@
-# Windows PowerShell 5.1 needs CRLF in these installers. Kept here, not in the root file,
-# so no CRLF rule can apply to plugin/ (the plugin directory validates its line endings).
+# Line-ending rules live here only. The repo root has no .gitattributes, so no rule can
+# apply to plugin/ (the plugin directory checks for that). Plugin files are stored as LF.
+# Windows PowerShell 5.1 needs CRLF in these installers.
 *.ps1 text eol=crlf
+# Shell scripts must stay LF after a Windows checkout.
+*.sh text eol=lf
