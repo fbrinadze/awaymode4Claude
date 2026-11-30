@@ -82,6 +82,17 @@ function ready(d: SetupDeps): Auth {
   return d.auth;
 }
 
+const SCHEMA = {
+  type: "object",
+  properties: {
+    step: { type: "string", enum: ["start", "finish", "verify", "cancel"] },
+    method: { type: "string", enum: ["device", "browser"], description: 'Sign-in on "start": a code to type (default) or a browser link. Browser needs the user\'s own sign-in app.' },
+    redirect_url: { type: "string", description: 'With method "browser" on "finish": the whole address the browser landed on after sign-in.' },
+    accept_scopes: { type: "boolean", description: "Workflow route only: the user read the sign-in warning and wants to continue." },
+  },
+  required: ["step"],
+};
+
 export function setupTool(d: SetupDeps): Tool {
   let pending: DeviceCode | null = null;
 
@@ -95,16 +106,7 @@ export function setupTool(d: SetupDeps): Tool {
   return {
     name: "setup",
     description: DESCRIPTION,
-    inputSchema: {
-      type: "object",
-      properties: {
-        step: { type: "string", enum: ["start", "finish", "verify", "cancel"] },
-        method: { type: "string", enum: ["device", "browser"], description: 'Sign-in on "start": a code to type (default) or a browser link. Browser needs the user\'s own sign-in app.' },
-        redirect_url: { type: "string", description: 'With method "browser" on "finish": the whole address the browser landed on after sign-in.' },
-        accept_scopes: { type: "boolean", description: "Workflow route only: the user read the sign-in warning and wants to continue." },
-      },
-      required: ["step"],
-    },
+    inputSchema: SCHEMA,
     async run(a) {
       const auth = ready(d);
       if (a.step === "start" && a.method === "browser") return startBrowserSignIn(auth, d.dir, d.ctx.deps.now());
