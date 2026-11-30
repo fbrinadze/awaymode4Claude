@@ -2,6 +2,11 @@
 
 All notable changes are listed here. Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.4.1] - 2026-11-29
+
+### Fixed
+- **Plugin directory validation.** The root `.gitattributes` now holds only `eol=lf` rules. The PowerShell installers' CRLF rule moved to `setup/.gitattributes`, so no line-ending rule other than LF can apply to `plugin/`. The plugin's files and behaviour are unchanged.
+
 ## [1.4.0] - 2026-11-29
 
 ### Changed

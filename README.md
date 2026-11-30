@@ -16,7 +16,7 @@
 - **Approve from Teams.** Reply `yes abcde` to let Claude run a command. Risky commands you list stay terminal-only.
 - **Away for days.** [Vacation mode](#vacation-mode) sends check-ins at your times and keeps the PC awake.
 
-> **Status: v1.4.0.** Stable on Windows with Microsoft Teams. It is built on Claude Code [channels](https://code.claude.com/docs/en/channels), which are a research preview, so Claude Code needs a launch flag (see [Quick start](#quick-start)). See [CHANGELOG.md](CHANGELOG.md).
+> **Status: v1.4.1.** Stable on Windows with Microsoft Teams. It is built on Claude Code [channels](https://code.claude.com/docs/en/channels), which are a research preview, so Claude Code needs a launch flag (see [Quick start](#quick-start)). See [CHANGELOG.md](CHANGELOG.md).
 
 ```text
 Away Mode                                        1:12 PM
