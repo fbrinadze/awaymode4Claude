@@ -1,5 +1,5 @@
 # Keep LF everywhere so shell scripts work after a Windows checkout.
 * text=auto eol=lf
-# Windows PowerShell 5.1 installers only, kept outside plugin/ so the plugin's files are LF as validated.
-setup/*.ps1 text eol=crlf
+# Only eol=lf rules here: the plugin directory checks every rule that could reach plugin/.
+# The PowerShell installers' CRLF rule lives in setup/.gitattributes.
 *.png binary
