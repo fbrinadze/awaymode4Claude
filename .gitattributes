@@ -1,5 +1,0 @@
-# Keep LF everywhere so shell scripts work after a Windows checkout.
-* text=auto eol=lf
-# Only eol=lf rules here: the plugin directory checks every rule that could reach plugin/.
-# The PowerShell installers' CRLF rule lives in setup/.gitattributes.
-*.png binary

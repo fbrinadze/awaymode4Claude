@@ -2,6 +2,11 @@
 
 All notable changes are listed here. Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.4.2] - 2026-11-30
+
+### Fixed
+- **Plugin directory validation, second pass.** The directory still flagged the root `.gitattributes` rule `* text=auto eol=lf`. The root file is gone: no line-ending rule applies to `plugin/` at all, and the plugin's files are stored as LF. `setup/.gitattributes` keeps CRLF for the PowerShell installers and LF for `create-app.sh`. The plugin's files and behaviour are unchanged.
+
 ## [1.4.1] - 2026-11-29
 
 ### Fixed
