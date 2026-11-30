@@ -44,7 +44,8 @@ export function parseRedirect(raw: string, state: string): string {
   const error = q.get("error");
   if (error) {
     const body = { error, error_description: q.get("error_description") ?? "" };
-    throw consentHelp(new HttpError(400, body, error)) ?? new Error(`Microsoft refused the sign-in (${error}): ${body.error_description.split("\n")[0]}`);
+    const tidy = (v: string) => v.split("\n")[0]!.replace(/[\u0000-\u001f\u007f]/g, " ").slice(0, 200); // the address is pasted text: never echo it whole
+    throw consentHelp(new HttpError(400, body, error)) ?? new Error(`Microsoft refused the sign-in (${tidy(error)}): ${tidy(body.error_description)}`);
   }
   if (q.get("state") !== state) throw new Error("The sign-in's state doesn't match this setup. Start browser sign-in again and use the new link.");
   const code = q.get("code");
@@ -61,7 +62,7 @@ export async function startBrowserSignIn(auth: Auth, dir: string, now: number): 
 /** Redeems a pasted address once. The pending file is deleted on read, valid or not. */
 export async function finishBrowser(auth: Auth, dir: string, now: number, redirectUrl: string): Promise<void> {
   const p = takePending<BrowserPending>(dir, BROWSER_FILE, now);
-  if (!p) throw new Error('The browser sign-in expired or was never started. Call setup with step "start" and method "browser" again.');
+  if (!p) throw new Error('The browser sign-in expired or was never started. If the user already signed in it may be saved: call setup with step "finish" without redirect_url to check. Otherwise call setup with step "start" and method "browser" again.');
   const code = parseRedirect(redirectUrl, p.state);
   await auth.redeemCode(code, p.verifier, REDIRECT).catch((e) => { throw consentHelp(e) ?? e; });
 }

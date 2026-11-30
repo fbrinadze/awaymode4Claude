@@ -11,7 +11,7 @@ All notable changes are listed here. Format follows [Keep a Changelog](https://k
   - It needs your own sign-in app (bot route, or the workflow route with its own app). Re-run `install.ps1` once to add the redirect address to it. Device-code sign-in still works as before.
 - **Auto-away.** With `auto_away_minutes` set (off by default; 15 is a good start), away mode turns on by itself after that many minutes with no keyboard or mouse input. Teams and Claude are both told. Typing at the terminal ends it as usual.
   - Ending away from Teams while the PC is still idle doesn't switch it straight back on.
-  - Only one project goes away at a time.
+  - If another project is already away, auto-away does nothing; `set_away` by hand is unchanged.
   - Works on Windows and macOS.
   - The installer takes `-AutoAwayMinutes`, and `/away-mode:doctor` shows the setting.
 

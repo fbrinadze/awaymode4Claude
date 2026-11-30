@@ -4,8 +4,8 @@ import type { Auth, DeviceCode } from "./auth.ts";
 import { bearer, call, type Json, type Net } from "./http.ts";
 import type { Tool } from "./mcp.ts";
 import type { Ctx } from "./tools.ts";
-import { finishBrowser, startBrowserSignIn } from "./browser-auth.ts";
-import { savePending, takePending } from "./pending.ts";
+import { BROWSER_FILE, finishBrowser, startBrowserSignIn } from "./browser-auth.ts";
+import { hasPending, savePending, takePending } from "./pending.ts";
 import { consentHelp, finishWorkflow } from "./setup-workflow.ts";
 
 export interface SetupDeps {
@@ -117,7 +117,9 @@ export function setupTool(d: SetupDeps): Tool {
       if (a.step === "verify") return verify(d);
       if (a.step !== "finish") throw new Error('step must be "start", "finish", "verify" or "cancel".');
       if (typeof a.redirect_url === "string" && a.redirect_url) await finishBrowser(auth, d.dir, d.ctx.deps.now(), a.redirect_url);
-      else await signIn(auth);
+      else if (!pending && !hasPending(d.dir, DEVICE_FILE, d.ctx.deps.now()) && hasPending(d.dir, BROWSER_FILE, d.ctx.deps.now())) {
+        return "Paste the address of the page you landed on (redirect_url) to finish browser sign-in. Ask the user for it, then call setup with step \"finish\" and redirect_url set.";
+      } else await signIn(auth);
       return d.workflow ? finishWorkflow(d, auth, d.workflow, a.accept_scopes === true) : finishBot(d, auth);
     },
   };

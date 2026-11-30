@@ -112,7 +112,7 @@ If the terminal closes after you sign in, start Claude Code again and say "I sig
   ```
 
 - **Teams deep links** for org apps use the catalog ID, not the bot ID: `https://teams.microsoft.com/l/app/<catalog id>`.
-- **Your tenant blocks device-code sign-in.** Use browser sign-in. During setup ask Claude for it: you open a link, sign in, and paste the address of the blank page you land on back into the chat (no program listens on your computer). It needs your own sign-in app (the bot route, or the workflow route with its own app, not `-SignInApp graph-tools`) with the `nativeclient` redirect. Rerun `setup\install.ps1` once to add that redirect to an existing app.
+- **Your tenant blocks device-code sign-in.** Use browser sign-in. During setup ask Claude for it: you open a link, sign in, and paste the address of the blank page you land on back into the chat (no program listens on your computer). It needs your own sign-in app (the bot route, or the workflow route with its own app, not `-SignInApp graph-tools`) with the `nativeclient` redirect. Rerun `setup\install.ps1` once to add that redirect to an existing app. The installer sets the app's public-client redirect list to the `nativeclient` address, replacing any redirect addresses you added to it by hand.
 
 ## Troubleshooting
 

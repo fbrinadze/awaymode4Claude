@@ -132,3 +132,29 @@ test("the installers set the nativeclient redirect on create and update", () => 
     expect(t).toContain("https://login.microsoftonline.com/common/oauth2/nativeclient");
   }
 });
+
+test("finish without redirect_url while a browser sign-in waits asks for the address and keeps it", async () => {
+  const dir = dirOf();
+  const run = setupRunner(mk(), dir, 0);
+  const s = await run({ step: "start", method: "browser" });
+  const state = new URL(/https:\/\/\S+authorize\S+/.exec(s.text)![0]).searchParams.get("state")!;
+  const early = await run({ step: "finish" });
+  expect(early.text).toContain("Paste the address of the page you landed on (redirect_url)");
+  expect(existsSync(join(dir, "browser.json"))).toBe(true);
+  expect((await run({ step: "finish", redirect_url: back(state) })).text).toContain("Test message sent");
+});
+
+test("finish with redirect_url but nothing waiting says it may already be saved", async () => {
+  const r = await setupRunner(mk(), dirOf(), 0)({ step: "finish", redirect_url: back("x") });
+  expect(r.isError).toBe(true);
+  expect(r.text).toContain("without redirect_url");
+});
+
+test("a pasted error is capped and stripped of control characters", () => {
+  const url = `${REDIRECT}?error=server_error&error_description=${encodeURIComponent("bad\u0007\u001b[31m" + "x".repeat(500))}&state=s`;
+  let msg = "";
+  try { parseRedirect(url, "s"); } catch (e) { msg = (e as Error).message; }
+  expect(msg).toContain("server_error");
+  expect(msg).not.toMatch(/[\u0000-\u001f]/);
+  expect(msg.length).toBeLessThan(300);
+});

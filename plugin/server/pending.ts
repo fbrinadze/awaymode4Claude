@@ -8,6 +8,15 @@ export function savePending(dir: string, file: string, v: { expiresAt: number })
   writeFileSync(join(dir, file), JSON.stringify(v), { mode: 0o600 });
 }
 
+/** Is a still-valid pending sign-in saved? Looks only; nothing is consumed. */
+export function hasPending(dir: string, file: string, now: number): boolean {
+  try {
+    return (JSON.parse(readFileSync(join(dir, file), "utf8")) as { expiresAt: number }).expiresAt > now;
+  } catch {
+    return false;
+  }
+}
+
 /** The saved value, if still valid. Always removes the file: a pending sign-in is only ever used once. */
 export function takePending<T extends { expiresAt: number }>(dir: string, file: string, now: number): T | null {
   try {
