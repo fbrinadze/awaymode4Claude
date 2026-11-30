@@ -1,11 +1,12 @@
 // v1.5.0 Part B: auto-away after N idle minutes (fake idle clock, FakeAdapter, no real ffi).
 import { expect, test } from "bun:test";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, statSync, utimesSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createAway } from "../plugin/server/away.ts";
 import type { Json } from "../plugin/server/mcp.ts";
 import { projectKey } from "../plugin/server/project.ts";
+import { anyAway } from "../plugin/server/auto-away.ts";
 import { isAway, load } from "../plugin/server/state.ts";
 import { decide } from "../plugin/hooks/hook.ts";
 import { readStore, withStore } from "../plugin/server/store.ts";
@@ -128,6 +129,19 @@ test("an auto start still demands the finished note at the next Stop", async () 
   const s = setup(10, { ms: 10 * MIN });
   await s.away.autoAway();
   const p = readStore(s.dir, T).projects[projectKey("/a")]!;
-  const r = decide({ hook_event_name: "Stop", stop_hook_active: false }, p, T + MIN);
+  const r = decide({ hook_event_name: "Stop", stop_hook_active: false }, { ...p }, T + MIN);
   expect(JSON.parse(r.stdout!)).toMatchObject({ decision: "block" });
+});
+
+test("anyAway only reads: it never rewrites the state file", () => {
+  const s = setup(10, { ms: 0 });
+  const f = join(s.dir, "state.json");
+  utimesSync(f, 1, 1);
+  expect(anyAway(s.dir, T)).toBe(false);
+  expect(statSync(f).mtimeMs).toBe(1000);
+});
+
+test("idleMs gives null on an OS with no idle reading (and never loads ffi there)", async () => {
+  const { idleMs } = await import("../plugin/server/idle.ts");
+  expect(idleMs("linux")).toBeNull();
 });

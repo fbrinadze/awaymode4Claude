@@ -7,7 +7,6 @@ import { installRef, workflowAdapter, type WorkflowConfig } from "./adapters/wor
 import { type AuthConfig, BOT_SCOPES, createAuth } from "./auth.ts";
 import { createAway } from "./away.ts";
 import { doctorTool } from "./doctor.ts";
-import { idleMs } from "./idle.ts";
 import { keepAwake } from "./keepawake.ts";
 import type { Net } from "./http.ts";
 import { baseTag, projectKey } from "./project.ts";
@@ -107,8 +106,8 @@ const away = createAway({
 });
 
 away.resume();
-// Only where the OS can report idle time; a failed check is logged, never fatal.
-if (autoAwayMinutes > 0 && idleMs() !== null) {
+// Only on OSes that can report idle time; a null reading just skips that tick, a failed tick is logged, never fatal.
+if (autoAwayMinutes > 0 && (process.platform === "win32" || process.platform === "darwin")) {
   setInterval(() => void away.autoAway().catch((e: Error) => console.error(`away-mode: auto-away failed: ${e.message}`)), 30_000).unref();
 }
 for await (const line of createInterface({ input: process.stdin, crlfDelay: Infinity })) {
