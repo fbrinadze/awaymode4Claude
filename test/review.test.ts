@@ -81,7 +81,7 @@ const poll = async (x: { away: { pollOnce(): Promise<number> } }): Promise<unkno
   try { await x.away.pollOnce(); return null; } catch (e) { return e; }
 };
 
-test("a check-in lists only approvals still inside wait_minutes", async () => {
+test("a vacation check-in still lists an approval older than wait_minutes", async () => {
   const x = setup();
   await x.tool("set_away", { on: true, vacation: true, days: 5 });
   const at = local(26, 20);
@@ -93,7 +93,7 @@ test("a check-in lists only approvals still inside wait_minutes", async () => {
   await x.away.pollOnce();
   const text = checkins(x.adapter)[0]!;
   expect(text).toContain("NEWTOOL");
-  expect(text).not.toContain("OLDTOOL");
+  expect(text).toContain("OLDTOOL");
 });
 
 test("a failed check-in send is not lost: it retries and finished is kept", async () => {

@@ -107,18 +107,22 @@ export function save(dir: string, v: State, key = mine.key): void {
   withStore(dir, Date.now(), (s) => putView(s, key, me.tag, v), me);
 }
 
-/** Permissions at or before this time are stale: Claude Code never says when the terminal answered first. */
-export const permCutoff = (now: number, waitMinutes: number): number => now - waitMinutes * 60_000;
+/**
+ * Permissions at or before this time are stale: Claude Code never says when the terminal answered first.
+ * On vacation nothing is stale (the spike showed a verdict hours later is still accepted), so no cutoff.
+ */
+export const permCutoff = (now: number, waitMinutes: number, vacation?: unknown): number =>
+  vacation ? 0 : now - waitMinutes * 60_000;
 
 /**
  * Read this project's view, change it and write it back inside ONE lock, so a hook or another
- * server's write can't be overwritten by a stale copy. Permissions older than `cutoff` are dropped.
+ * server's write can't be overwritten by a stale copy. Permissions past the wait_minutes cutoff (none on vacation) are dropped.
  */
-export function updateView(dir: string, key: string, now: number, cutoff: number, fn: (v: State) => void): State {
+export function updateView(dir: string, key: string, now: number, waitMinutes: number, fn: (v: State) => void): State {
   const me = meOf(key);
   return withStore(dir, now, (s) => {
     const v = viewOf(s, s.projects[key] ?? freshProject(me.tag));
-    v.permissions = v.permissions.filter((p) => p.at > cutoff);
+    v.permissions = v.permissions.filter((p) => p.at > permCutoff(now, waitMinutes, v.vacation));
     fn(v);
     putView(s, key, me.tag, v);
     return v;

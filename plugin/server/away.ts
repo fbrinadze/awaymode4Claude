@@ -55,16 +55,16 @@ export function createAway(d: Deps) {
   const times = parseCheckins(d.checkins);
   const keepTick = keepAwakeTick({ dir: d.dir, instance, now: d.now, ka: d.keepAwake ?? keepAwake(), isLaptop: d.isLaptop ?? (() => isLaptop()), say: (t) => say(t) });
 
-  // ponytail: pending permissions expire after wait_minutes because Claude Code never says
-  // when the terminal answered first. Upgrade if it ever sends a cancel notification.
+  // ponytail: pending permissions expire after wait_minutes (not on vacation) because Claude Code never
+  // says when the terminal answered first. Upgrade if it ever sends a cancel notification.
   function current(): State {
     const s = load(d.dir, key);
-    const cutoff = permCutoff(d.now(), d.waitMinutes);
+    const cutoff = permCutoff(d.now(), d.waitMinutes, s.vacation);
     s.permissions = s.permissions.filter((p) => p.at > cutoff);
     return s;
   }
   /** Read, change and write in one locked call, so hooks and other servers can't be clobbered. */
-  const update = (fn: (s: State) => void): State => updateView(d.dir, key, d.now(), permCutoff(d.now(), d.waitMinutes), fn);
+  const update = (fn: (s: State) => void): State => updateView(d.dir, key, d.now(), d.waitMinutes, fn);
   const away = () => isAway(current(), d.now());
   const announce = (name: string, text: string, kind: Kind = "reply", code?: string) => {
     const full = redact(`[${name ? `Claude · ${name}` : "Claude"}] ${text}`);

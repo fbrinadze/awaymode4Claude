@@ -28,9 +28,8 @@ export interface PollerDeps {
 /** A copy of the store without permissions past the wait_minutes cutoff, for dispatch only. */
 function live(s: Store, d: PollerDeps, now: number): Store {
   if (d.waitMinutes === undefined) return s;
-  const cutoff = permCutoff(now, d.waitMinutes);
   const projects = Object.fromEntries(Object.entries(s.projects).map(([k, p]) =>
-    [k, { ...p, permissions: p.permissions.filter((x) => x.at > cutoff) }]));
+    [k, { ...p, permissions: p.permissions.filter((x) => x.at > permCutoff(now, d.waitMinutes!, p.vacation)) }]));
   return { ...s, projects };
 }
 
