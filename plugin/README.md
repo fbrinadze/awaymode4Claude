@@ -31,6 +31,7 @@ Everything below starts on your computer. Away Mode opens no ports, needs no tun
   - Workflow route: messages go to the Power Automate webhook URL you configure.
   - Text that looks like a credential request is replaced with a fixed "Sensitive request" message.
 - **Reading Teams** (`graph.microsoft.com`): only while away mode is on, Away Mode polls the one chat with the Away Mode bot or the Workflows bot. Polling starts every 5 seconds and backs off to every 60. Only messages from your own Microsoft account are used; secret-looking replies are blocked and never reach Claude.
+- **Idle time.** Only when you set `auto_away_minutes` above 0: Away Mode reads how long since your last keyboard or mouse input (Windows: the `GetLastInputInfo` call; macOS: it runs `ioreg -c IOHIDSystem`) every 30 seconds. It reads nothing else and sends nothing.
 - **Stored on your computer.**
   - The bot secret, the workflow URL and the sign-in refresh token go in your OS keychain. Only if the keychain is unavailable, they go in a file in the plugin's data folder that only you can read.
   - Open questions, approvals and away times are kept in `state.json` in the same folder.

@@ -161,6 +161,8 @@ This does not remove the launch flag. **Individual users still need to start Cla
 
 **Typing anything in the terminal ends away mode for that project.** Other projects that are away stay away. When away mode ends, Teams gets a short recap: what finished, which questions went unanswered and which approvals were cancelled.
 
+**Turns on by itself** if you set `auto_away_minutes` (off by default; 15 is a good start). After that many minutes with no keyboard or mouse use, Away Mode turns on for this project with the normal length, tells Teams ("Turned on automatically after 15 idle minutes."), and tells Claude to use Teams. It works on Windows and macOS only. Typing at the terminal, `back` in Teams or the end time ends it, and it won't switch back on until you have used the keyboard or mouse again. It skips if another project is already away.
+
 **What you get in Teams:** questions, permission requests, a short note when a task finishes, and errors. While you're away, Claude's terminal question dialog is redirected to Teams, Claude sends a summary before it stops, and errors such as rate limits are reported.
 
 **How to reply** (with one project away):
@@ -262,6 +264,7 @@ Change these under `/plugin` → Away Mode. The installer sets `sessions`, `repl
 | `never_relay` | `rm -rf`, `git push --force`, `deploy` | Commands that can only be approved at the terminal. Teams tells you one is waiting but can't approve it |
 | `vacation_checkins` | `9:00` | Local times for vacation check-ins, comma-separated, for example `9:00,18:00` |
 | `vacation_return_time` | `9:00` | The time of day an `until <weekday>` away ends |
+| `auto_away_minutes` | `0` | Turn Away Mode on after this many idle minutes (0 to 240). `0` = off. Windows and macOS only |
 | `sessions` | `several` | `several`: each project can be away at once. `one`: going away in a project ends the previous one |
 | `reply_routing` | `off` | `on`: quoting a bot message sends your reply to that message's project. `off`: use `@project` |
 | `teams_route` | `bot` | `bot`: the Away Mode Teams app (needs a Teams admin). `workflow`: a Power Automate flow (no admin) |
@@ -305,6 +308,7 @@ Start with `/away-mode:doctor`. It checks Bun, the plugin, your settings, sign-i
 - [x] v1.2: cards that say Claude Code and which project each message is from
 - [x] v1.3: vacation mode (away for days, check-ins, the PC kept awake)
 
+- [x] v1.5: auto-away (turns on by itself after N idle minutes, off by default)
 Next:
 
 - [ ] Listing in Anthropic's plugin directory (submit the prepared plugin)

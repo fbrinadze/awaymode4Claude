@@ -7,6 +7,7 @@ import { installRef, workflowAdapter, type WorkflowConfig } from "./adapters/wor
 import { type AuthConfig, BOT_SCOPES, createAuth } from "./auth.ts";
 import { createAway } from "./away.ts";
 import { doctorTool } from "./doctor.ts";
+import { idleMs } from "./idle.ts";
 import { keepAwake } from "./keepawake.ts";
 import type { Net } from "./http.ts";
 import { baseTag, projectKey } from "./project.ts";
@@ -26,6 +27,11 @@ const notSetUp: Adapter = { send: fail, poll: fail, me: fail };
 const num = (v: string | undefined, fallback: number): number => {
   const n = Number(v);
   return Number.isFinite(n) && n > 0 ? n : fallback;
+};
+/** 0 is valid here (auto-away off); anything unusable is off too. */
+const minutesSetting = (v: string | undefined): number => {
+  const n = Number(v);
+  return Number.isFinite(n) && n > 0 ? Math.min(Math.round(n), 240) : 0;
 };
 /** Comma-separated setting; unset falls back to the defaults, an explicit empty list means none. */
 const list = (v: string | undefined, fallback: string[]): string[] => {
@@ -74,12 +80,13 @@ const adapter: Adapter = {
 
 const ka = keepAwake(); // one instance, so the doctor reports what the inbox timer holds
 const instance = crypto.randomUUID(); // shared with the doctor, which only reports vacations this server owns
+const autoAwayMinutes = minutesSetting(process.env.AWAY_AUTO_AWAY_MINUTES);
 const away = createAway({
   adapter,
   instance,
   extraTools: (ctx) => [
     setupTool({ ctx, dir, net, auth, tenantId, botId, current: () => current, use: (a) => (current = a), workflow: wf, route: routeCfg.route }),
-    doctorTool({ dir, net, auth, tenantId, botId, hasSecret: !!botSecret, now: Date.now, version, bunVersion: Bun.version, current: () => current, route: routeCfg.route, workflowUrlSet: !!routeCfg.workflowUrl, keepAwake: ka, instance }),
+    doctorTool({ dir, net, auth, tenantId, botId, hasSecret: !!botSecret, now: Date.now, version, bunVersion: Bun.version, current: () => current, route: routeCfg.route, workflowUrlSet: !!routeCfg.workflowUrl, keepAwake: ka, instance, autoAwayMinutes }),
   ],
   dir,
   key: projectKey(projectDir),
@@ -93,12 +100,17 @@ const away = createAway({
   checkins: setting(process.env.AWAY_VACATION_CHECKINS) || undefined,
   returnTime: setting(process.env.AWAY_VACATION_RETURN_TIME) || undefined,
   keepAwake: ka,
+  autoAwayMinutes,
   now: Date.now,
   sleep: net.sleep,
   write: (line) => void process.stdout.write(line),
 });
 
 away.resume();
+// Only where the OS can report idle time; a failed check is logged, never fatal.
+if (autoAwayMinutes > 0 && idleMs() !== null) {
+  setInterval(() => void away.autoAway().catch((e: Error) => console.error(`away-mode: auto-away failed: ${e.message}`)), 30_000).unref();
+}
 for await (const line of createInterface({ input: process.stdin, crlfDelay: Infinity })) {
   if (line.trim()) void away.handle(line);
 }

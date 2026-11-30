@@ -9,9 +9,10 @@
     powershell -ExecutionPolicy Bypass -File setup\install.ps1 -ForUsers alice@contoso.com,bob@contoso.com
 
   Optional, each written only when you pass it (a re-run leaves your other settings alone):
-  -Sessions one|several (one: going away in a project hands over from the previous one; the
-  plugin default is several), -CheckIns "9:00,18:00" (local times for vacation check-ins; the
-  default is 9:00) and -ReplyRouting on|off (on: quoting a bot message in Teams routes to its project; the default is off).
+  -Sessions one|several (one: away in a project hands over from the previous one; default several),
+  -CheckIns "9:00,18:00" (vacation check-in times; default 9:00), -ReplyRouting on|off (on: quoting a
+  bot message in Teams routes to its project; default off) and -AutoAwayMinutes 15 (turn on after that
+  many idle minutes, Windows and macOS; 0 = off, the default).
 
   -Route bot|workflow: bot needs a Teams admin to add the app; workflow (no admin) signs in with
   your own small app registration and posts through a Power Automate Workflow URL you paste in.
@@ -31,7 +32,8 @@ param(
   [ValidateSet("on", "off")][string]$ReplyRouting,
   [ValidateSet("bot", "workflow")][string]$Route,
   [string]$SignInApp,
-  [string]$CheckIns
+  [string]$CheckIns,
+  [int]$AutoAwayMinutes
 )
 $ErrorActionPreference = "Stop"
 $plugin = "away-mode@awaymode"
@@ -95,11 +97,11 @@ if (-not (Test-Native { az account show })) {
 }
 Write-Host "Azure CLI, Bun and Claude Code are ready."
 
-# Written only when passed, so a re-run never resets what you set under /plugin.
-$settings = @{}
+$settings = @{}  # written only when passed, so a re-run never resets what you set under /plugin
 if ($PSBoundParameters.ContainsKey("Sessions")) { $settings.sessions = $Sessions }
 if ($PSBoundParameters.ContainsKey("ReplyRouting")) { $settings.reply_routing = $ReplyRouting }
 if ($PSBoundParameters.ContainsKey("CheckIns")) { $settings.vacation_checkins = $CheckIns }
+if ($PSBoundParameters.ContainsKey("AutoAwayMinutes")) { $settings.auto_away_minutes = $AutoAwayMinutes }
 $graphWarning = "Microsoft's Graph tools app may carry more permissions than Away Mode needs in your organisation (anything already approved for it). Use your own app registration if you can."
 if ($Route -eq "workflow") {
   # No admin route: your own app registration (or the Graph tools fallback) plus a workflow URL.

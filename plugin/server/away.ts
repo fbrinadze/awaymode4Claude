@@ -3,7 +3,10 @@ import type { Routed } from "./dispatch.ts";
 import { createServer, type Json, type Tool } from "./mcp.ts";
 import { MIN_DELAY, pollLoop } from "./poll.ts";
 import { parseCheckins, sendCheckin } from "./checkin.ts";
+import { autoAwayTick, anyAway, startAuto } from "./auto-away.ts";
 import { adopt, drainOwned, makeAct } from "./deliver.ts";
+import { idleMs } from "./idle.ts";
+import { INSTRUCTIONS } from "./instructions.ts";
 import { inboxLoop } from "./inbox-loop.ts";
 import { isLaptop, keepAwake, type KeepAwake } from "./keepawake.ts";
 import { keepAwakeTick } from "./keepawake-tick.ts";
@@ -31,22 +34,13 @@ export interface Deps {
   endOfDay?: "park" | "safest";
   instance?: string; // this server's instance token (tests inject one)
   sessions?: "several" | "one"; replyRouting?: boolean; // "one" hands over between projects; replyRouting: a quoted reply picks its project
-  keepAwake?: KeepAwake; isLaptop?: () => boolean; // tests inject fakes
+  keepAwake?: KeepAwake; isLaptop?: () => boolean; autoAwayMinutes?: number; idleMs?: () => number | null; // tests inject fakes; auto-away 0 = off
   now(): number;
   sleep(ms: number): Promise<void>;
   write(line: string): void;
 }
 
 const CAP = 1200;
-const INSTRUCTIONS = [
-  "Away Mode relays to the user over Microsoft Teams while they are away from the terminal.",
-  "Use set_away when the user says they are stepping away (pass minutes, or at as the clock time they said; the server resolves it) or are back.",
-  "While away: ask questions with the ask tool instead of AskUserQuestion; when a task finishes, notify type=finished",
-  "with a two or three line summary; when stuck or failing, notify type=error.",
-  "Their messages arrive as channel events. kind=answer carries the question_id of an earlier ask;",
-  "kind=instruction is a new instruction from the user; kind=back means away mode ended (from Teams, by time, or moved to another project): stop using ask and work at the terminal.",
-  "Never ask for passwords, keys, tokens or other secrets through ask or notify. Tell the user to return to the terminal.",
-].join(" ");
 
 export function createAway(d: Deps) {
   let polling = false, lastTick = d.now(), quietUntil = 0;
@@ -135,6 +129,7 @@ export function createAway(d: Deps) {
   });
 
   const ctx = { deps: d, current, update, say, startPolling, startAway: (until: number, vacation?: boolean) => beginAway(life, tagOf(key), until, vacation), endAway: end };
+  const autoTick = autoAwayTick({ minutes: d.autoAwayMinutes ?? 0, idleMs: d.idleMs ?? idleMs, anyAway: () => anyAway(d.dir, d.now()), start: () => startAuto(ctx, d.autoAwayMinutes ?? 0, channel) });
   const server = createServer(
     { name: "away-mode", version: "0.1.0", instructions: INSTRUCTIONS, tools: [...makeTools(ctx), ...(d.extraTools?.(ctx) ?? [])], onNotification },
     d.write,
@@ -144,6 +139,8 @@ export function createAway(d: Deps) {
     ctx,
     handle: server.handle,
     pollOnce,
+    /** One auto-away check; index.ts calls it every 30 s. */
+    autoAway: autoTick,
     /** After a restart mid-away, pick polling back up. */
     resume: () => (away() ? startPolling() : undefined),
   };
