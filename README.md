@@ -16,7 +16,7 @@
 - **Approve from Teams.** Reply `yes abcde` to let Claude run a command. Risky commands you list stay terminal-only.
 - **Away for days.** [Vacation mode](#vacation-mode) sends check-ins at your times and keeps the PC awake.
 
-> **Status: v1.4.3.** Stable on Windows with Microsoft Teams. It is built on Claude Code [channels](https://code.claude.com/docs/en/channels), which are a research preview, so Claude Code needs a launch flag (see [Quick start](#quick-start)). See [CHANGELOG.md](CHANGELOG.md).
+> **Status: v1.5.0.** Stable on Windows with Microsoft Teams. It is built on Claude Code [channels](https://code.claude.com/docs/en/channels), which are a research preview, so Claude Code needs a launch flag (see [Quick start](#quick-start)). See [CHANGELOG.md](CHANGELOG.md).
 
 ```text
 Away Mode                                        1:12 PM
@@ -307,12 +307,13 @@ Start with `/away-mode:doctor`. It checks Bun, the plugin, your settings, sign-i
 - [x] v1.2: no Teams admin needed (the workflow route: a Power Automate flow sends, your own app reads replies)
 - [x] v1.2: cards that say Claude Code and which project each message is from
 - [x] v1.3: vacation mode (away for days, check-ins, the PC kept awake)
-
+- [x] v1.4: approvals stay answerable for the whole vacation
+- [x] v1.5: browser sign-in, for organisations that block device-code sign-in
 - [x] v1.5: auto-away (turns on by itself after N idle minutes, off by default)
+
 Next:
 
 - [ ] Listing in Anthropic's plugin directory (submit the prepared plugin)
-- [x] Browser sign-in, for organisations that block device-code sign-in
 - [ ] One-command installer for macOS and Linux (setup there is manual today)
 
 ## Contributing

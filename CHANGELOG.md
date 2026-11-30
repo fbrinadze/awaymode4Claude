@@ -2,6 +2,19 @@
 
 All notable changes are listed here. Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.5.0] - 2026-11-30
+
+### Added
+- **Browser sign-in, for organisations that block device-code sign-in.**
+  - `/away-mode:setup` can sign you in through your browser instead. You sign in on Microsoft's page, land on its blank `nativeclient` page, and paste that address back into setup.
+  - It uses PKCE and a `state` check. The address works once, expires in 10 minutes and is never stored, and Away Mode opens no `localhost` port.
+  - It needs your own sign-in app (bot route, or the workflow route with its own app). Re-run `install.ps1` once to add the redirect address to it. Device-code sign-in still works as before.
+- **Auto-away.** With `auto_away_minutes` set (off by default; 15 is a good start), away mode turns on by itself after that many minutes with no keyboard or mouse input. Teams and Claude are both told. Typing at the terminal ends it as usual.
+  - Ending away from Teams while the PC is still idle doesn't switch it straight back on.
+  - Only one project goes away at a time.
+  - Works on Windows and macOS.
+  - The installer takes `-AutoAwayMinutes`, and `/away-mode:doctor` shows the setting.
+
 ## [1.4.3] - 2026-11-30
 
 ### Fixed
