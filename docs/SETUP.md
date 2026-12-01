@@ -72,7 +72,7 @@ It:
 1. **Checks prerequisites:** the Azure CLI, Claude Code and Bun (installing Bun with winget if needed).
 2. **Creates or reuses the Azure side.** It runs `create-app.ps1` (below) and adds a fresh bot secret without ever showing it.
 3. **Puts Away Mode in Teams.** It signs you in to the Teams PowerShell module (installing it if needed) and publishes the app to your organization's apps, or updates it if it's already there. It then makes the app **available to** and **installs it for** you and anyone in `-ForUsers`. Installs can take a few minutes to show up.
-4. **Installs the plugin** with `claude plugin install away-mode@awaymode`, and saves the Tenant ID, Bot app ID and Bot secret (plus the `sessions`, `reply_routing` and `vacation_checkins` settings, but only the ones you pass: `-Sessions one|several`, `-ReplyRouting on|off` and `-CheckIns "9:00,18:00"`, the local times for [vacation](../README.md#vacation-mode) check-ins; a setting you leave out is not touched, so a re-run keeps what you chose under `/plugin`, and the plugin defaults are `several`, `off` and `9:00`) with `claude plugin configure`. The secret goes to your OS keychain.
+4. **Installs the plugin** with `claude plugin install away-mode@awaymode`, and saves the Tenant ID, Bot app ID and Bot secret (plus the `sessions`, `reply_routing` and `vacation_checkins` settings, but only the ones you pass: `-Sessions one|several`, `-ReplyRouting on|off` and `-CheckIns "9:00,18:00"`, the local times for [vacation](../README.md#vacation-mode) check-ins, and `-AutoAwayMinutes 15`, which turns Away Mode on by itself after 15 idle minutes (0 = off); a setting you leave out is not touched, so a re-run keeps what you chose under `/plugin`, and the plugin defaults are `several`, `off` and `9:00`) with `claude plugin configure`. The secret goes to your OS keychain.
 5. **Prints what to do next.**
 
 It's safe to re-run. Each run adds one new bot secret; older ones keep working until you delete them in Entra (**App registrations → away-mode → Certificates & secrets**).
@@ -112,7 +112,7 @@ If the terminal closes after you sign in, start Claude Code again and say "I sig
   ```
 
 - **Teams deep links** for org apps use the catalog ID, not the bot ID: `https://teams.microsoft.com/l/app/<catalog id>`.
-- **Your tenant blocks device-code sign-in.** Browser sign-in isn't supported yet.
+- **Your tenant blocks device-code sign-in.** Use browser sign-in. During setup ask Claude for it: you open a link, sign in, and paste the address of the blank page you land on back into the chat (no program listens on your computer). It needs your own sign-in app (the bot route, or the workflow route with its own app, not `-SignInApp graph-tools`) with the `nativeclient` redirect. Rerun `setup\install.ps1` once to add that redirect to an existing app. The installer sets the app's public-client redirect list to the `nativeclient` address, replacing any redirect addresses you added to it by hand.
 
 ## Troubleshooting
 

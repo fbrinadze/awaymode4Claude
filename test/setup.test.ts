@@ -53,7 +53,7 @@ const fakeAuth = {
   graphToken: async () => "GRAPH",
   botToken: async () => "BOT",
   signOut: async () => {},
-} as Auth;
+} as unknown as Auth;
 const ourApp = { id: "inst-1", teamsApp: { externalId: "app" } };
 const reply = (text: string, from = "user-1") => ({
   id: text, messageType: "message", lastModifiedDateTime: "2026-11-26T18:01:00.000Z",

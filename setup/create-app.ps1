@@ -43,6 +43,24 @@ function Test-Az {
   try { & az @args 2>&1 | Out-Null; return ($LASTEXITCODE -eq 0) } finally { $ErrorActionPreference = $old }
 }
 
+# Public client on (device-code sign-in needs no secret), plus Microsoft's own blank page as the
+# redirect so browser sign-in can paste the address back. No listener, no localhost.
+$common = "--is-fallback-public-client", "true", "--public-client-redirect-uris", "https://login.microsoftonline.com/common/oauth2/nativeclient"
+
+# Finds the app by exact name (--display-name is a prefix match), updates or creates it, adds its service principal.
+function Initialize-App($displayName, $filter) {
+  $id = Invoke-Az ad app list --filter $filter --query "[0].appId" -o tsv
+  if ($id) {
+    Invoke-Az ad app update --id $id @common | Out-Null
+    Write-Host "App registration: $id (existing)"
+  } else {
+    $id = Invoke-Az ad app create --display-name $displayName --sign-in-audience AzureADMyOrg @common --query appId -o tsv
+    Write-Host "App registration: $id (new)"
+  }
+  if (-not (Invoke-Az ad sp list --filter "appId eq '$id'" --query "[0].id" -o tsv)) { Invoke-Az ad sp create --id $id | Out-Null }
+  return $id
+}
+
 $tenant = Invoke-Az account show --query tenantId -o tsv
 Write-Host "Tenant: $tenant"
 
@@ -50,18 +68,7 @@ if ($Mode -eq "workflow") {
   $upn = Invoke-Az account show --query user.name -o tsv
   $wfName = "Away Mode ($upn)"
   $wfFilter = "displayName eq '" + $wfName.Replace("'", "''") + "'"
-  $wfId = Invoke-Az ad app list --filter $wfFilter --query "[0].appId" -o tsv
-  if ($wfId) {
-    Invoke-Az ad app update --id $wfId --is-fallback-public-client true | Out-Null
-    Write-Host "App registration: $wfId (existing)"
-  } else {
-    $wfId = Invoke-Az ad app create --display-name $wfName --sign-in-audience AzureADMyOrg `
-      --is-fallback-public-client true --query appId -o tsv
-    Write-Host "App registration: $wfId (new)"
-  }
-  if (-not (Invoke-Az ad sp list --filter "appId eq '$wfId'" --query "[0].id" -o tsv)) {
-    Invoke-Az ad sp create --id $wfId | Out-Null
-  }
+  $wfId = Initialize-App $wfName $wfFilter
   # Graph delegated User.Read and Chat.Read only (fixed IDs). Users consent at sign-in.
   Invoke-Az ad app permission add --id $wfId --api "00000003-0000-0000-c000-000000000000" `
     --api-permissions "e1fe6dd8-ba31-4d61-89e7-88639da4683d=Scope" "f501c180-9344-439a-bca0-6cbf209fd270=Scope" | Out-Null
@@ -73,19 +80,7 @@ if ($Mode -eq "workflow") {
 
 # 1. One app registration: the bot's identity and the public client you sign in with.
 #    Public client flows on, so device-code sign-in works without the secret.
-# Exact name match: --display-name is a prefix match and could pick "away-mode-dev" or similar.
-$appId = Invoke-Az ad app list --filter "displayName eq '$Name'" --query "[0].appId" -o tsv
-if ($appId) {
-  Invoke-Az ad app update --id $appId --is-fallback-public-client true | Out-Null
-  Write-Host "App registration: $appId (existing)"
-} else {
-  $appId = Invoke-Az ad app create --display-name $Name --sign-in-audience AzureADMyOrg `
-    --is-fallback-public-client true --query appId -o tsv
-  Write-Host "App registration: $appId (new)"
-}
-if (-not (Invoke-Az ad sp list --filter "appId eq '$appId'" --query "[0].id" -o tsv)) {
-  Invoke-Az ad sp create --id $appId | Out-Null
-}
+$appId = Initialize-App $Name "displayName eq '$Name'"
 
 # 2. Delegated Graph permissions, looked up by name. No admin consent: users consent at sign-in.
 $graph = "00000003-0000-0000-c000-000000000000"

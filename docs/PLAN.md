@@ -307,7 +307,7 @@ Built and released as v0.2.0 (Socket Mode adapter, code pairing, setup docs), th
 | Tenants block custom app upload, and the admin center's availability page can fail | Medium | `install.ps1` publishes with the Teams PowerShell module and sets availability and installs with `Update-M365TeamsApp`; docs/SETUP.md "Tenant notes" covers doing it by hand |
 | The session only runs while the computer is awake | Medium | Warn on end-of-day away mode; suggest an OS keep-awake option |
 | Several sessions away at once read the same chat | Medium | v1: one away session at a time (lock file). v2: route by project tag |
-| Some tenants block device-code sign-in | Medium | Fall back to browser sign-in with PKCE and a localhost redirect |
+| Some tenants block device-code sign-in | Medium | Fall back to browser sign-in with PKCE and a paste-back redirect (Microsoft's nativeclient page, no listener) |
 | Hand-written MCP layer must track protocol changes | Low | Small surface, covered by tests; pin the protocol revision Claude Code accepts for channels |
 | Overlap with Claude Code [Remote Control](https://code.claude.com/docs/en/channels#how-channels-compare) | Low | Different job: Remote Control needs the Claude app; Away Mode meets you in Teams |
 

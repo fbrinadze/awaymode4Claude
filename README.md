@@ -16,7 +16,7 @@
 - **Approve from Teams.** Reply `yes abcde` to let Claude run a command. Risky commands you list stay terminal-only.
 - **Away for days.** [Vacation mode](#vacation-mode) sends check-ins at your times and keeps the PC awake.
 
-> **Status: v1.4.3.** Stable on Windows with Microsoft Teams. It is built on Claude Code [channels](https://code.claude.com/docs/en/channels), which are a research preview, so Claude Code needs a launch flag (see [Quick start](#quick-start)). See [CHANGELOG.md](CHANGELOG.md).
+> **Status: v1.5.0.** Stable on Windows with Microsoft Teams. It is built on Claude Code [channels](https://code.claude.com/docs/en/channels), which are a research preview, so Claude Code needs a launch flag (see [Quick start](#quick-start)). See [CHANGELOG.md](CHANGELOG.md).
 
 ```text
 Away Mode                                        1:12 PM
@@ -161,6 +161,8 @@ This does not remove the launch flag. **Individual users still need to start Cla
 
 **Typing anything in the terminal ends away mode for that project.** Other projects that are away stay away. When away mode ends, Teams gets a short recap: what finished, which questions went unanswered and which approvals were cancelled.
 
+**Turns on by itself** if you set `auto_away_minutes` (off by default; 15 is a good start). After that many minutes with no keyboard or mouse use, Away Mode turns on for this project with the normal length, tells Teams ("Turned on automatically after 15 idle minutes."), and tells Claude to use Teams. It works on Windows and macOS only. Typing at the terminal, `back` in Teams or the end time ends it, and it won't switch back on until you have used the keyboard or mouse again. It skips if another project is already away.
+
 **What you get in Teams:** questions, permission requests, a short note when a task finishes, and errors. While you're away, Claude's terminal question dialog is redirected to Teams, Claude sends a summary before it stops, and errors such as rate limits are reported.
 
 **How to reply** (with one project away):
@@ -262,6 +264,7 @@ Change these under `/plugin` → Away Mode. The installer sets `sessions`, `repl
 | `never_relay` | `rm -rf`, `git push --force`, `deploy` | Commands that can only be approved at the terminal. Teams tells you one is waiting but can't approve it |
 | `vacation_checkins` | `9:00` | Local times for vacation check-ins, comma-separated, for example `9:00,18:00` |
 | `vacation_return_time` | `9:00` | The time of day an `until <weekday>` away ends |
+| `auto_away_minutes` | `0` | Turn Away Mode on after this many idle minutes (0 to 240). `0` = off. Windows and macOS only |
 | `sessions` | `several` | `several`: each project can be away at once. `one`: going away in a project ends the previous one |
 | `reply_routing` | `off` | `on`: quoting a bot message sends your reply to that message's project. `off`: use `@project` |
 | `teams_route` | `bot` | `bot`: the Away Mode Teams app (needs a Teams admin). `workflow`: a Power Automate flow (no admin) |
@@ -289,7 +292,7 @@ Start with `/away-mode:doctor`. It checks Bun, the plugin, your settings, sign-i
 | "not on the approved allowlist" | Use the development flag, or ask your admin to add Away Mode to `allowedChannelPlugins` |
 | Away Mode's tools are missing, or `bun` isn't found | Start Claude Code with the channel flag. On Windows, rerun `setup\install.ps1` to refresh the Bun link. If the installer said Bun wasn't linked, quit your terminal app completely and open it again |
 | No Teams message | Run `/away-mode:status`. Check that away mode is on and the session is still running. A sleeping laptop stops the session |
-| Sign-in blocked | Your tenant may block device-code sign-in. Browser sign-in isn't available yet |
+| Sign-in blocked | Your tenant may block device-code sign-in. Use browser sign-in: ask Claude for it during setup (needs your own sign-in app; rerun the installer first so it gets the redirect) |
 | "isn't added in Teams yet" | Upload `away-mode-teams.zip` in Teams (**Apps → Manage your apps**), then run `/away-mode:setup` again |
 | "sign-in has expired" | Run `/away-mode:setup` again. Microsoft ends idle sign-ins after a while, or when your password changes |
 | Reply not picked up | Reply in the **Away Mode** chat, not your own notes. If several projects are away, start with `@project` |
@@ -304,11 +307,13 @@ Start with `/away-mode:doctor`. It checks Bun, the plugin, your settings, sign-i
 - [x] v1.2: no Teams admin needed (the workflow route: a Power Automate flow sends, your own app reads replies)
 - [x] v1.2: cards that say Claude Code and which project each message is from
 - [x] v1.3: vacation mode (away for days, check-ins, the PC kept awake)
+- [x] v1.4: approvals stay answerable for the whole vacation
+- [x] v1.5: browser sign-in, for organisations that block device-code sign-in
+- [x] v1.5: auto-away (turns on by itself after N idle minutes, off by default)
 
 Next:
 
 - [ ] Listing in Anthropic's plugin directory (submit the prepared plugin)
-- [ ] Browser sign-in, for organisations that block device-code sign-in
 - [ ] One-command installer for macOS and Linux (setup there is manual today)
 
 ## Contributing

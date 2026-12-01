@@ -6,6 +6,8 @@ import type { Auth } from "./auth.ts";
 import { bearer, call, HttpError, type Net } from "./http.ts";
 import type { Tool } from "./mcp.ts";
 import { workflowLines } from "./doctor-workflow.ts";
+import { autoAwayLine } from "./auto-away.ts";
+import { idleMs } from "./idle.ts";
 import { isLaptop, keepAwake, type KeepAwake } from "./keepawake.ts";
 import { readStore } from "./store.ts";
 
@@ -28,6 +30,7 @@ export interface DoctorDeps {
   workflowUrlSet?: boolean;
   /** The instance holding the PC awake; tests inject fakes. */
   keepAwake?: KeepAwake;
+  autoAwayMinutes?: number; idleMs?: () => number | null; // auto-away setting; tests inject a fake idle clock
   /** This server's instance token; only vacations it owns count for keep awake. */
   instance?: string;
   isLaptop?: () => boolean;
@@ -134,6 +137,7 @@ export function doctorTool(d: DoctorDeps): Tool {
         stateFile(d),
         ...leaseAndProjects(d),
         ...keepAwakeLines(d),
+        ...autoAwayLine(d.autoAwayMinutes ?? 0, d.idleMs ?? idleMs),
       ];
       if (a.send_test === true) out.push(await sendTest(d));
       return out.join("\n");

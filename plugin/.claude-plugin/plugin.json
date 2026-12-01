@@ -1,7 +1,7 @@
 {
   "name": "away-mode",
   "displayName": "Away Mode",
-  "version": "1.4.3",
+  "version": "1.5.0",
   "description": "Claude messages you in Microsoft Teams when it needs you while you're away, and your replies go straight back into the session.",
   "author": {
     "name": "fbrinadze",
@@ -49,7 +49,8 @@
         "AWAY_WORKFLOW_URL": "${user_config.workflow_url}",
         "AWAY_SIGN_IN_APP": "${user_config.sign_in_app}",
         "AWAY_VACATION_CHECKINS": "${user_config.vacation_checkins}",
-        "AWAY_VACATION_RETURN_TIME": "${user_config.vacation_return_time}"
+        "AWAY_VACATION_RETURN_TIME": "${user_config.vacation_return_time}",
+        "AWAY_AUTO_AWAY_MINUTES": "${user_config.auto_away_minutes}"
       }
     }
   },
@@ -115,6 +116,14 @@
       "title": "Vacation return time",
       "description": "The time of day an \"until <weekday>\" away ends.",
       "default": "9:00"
+    },
+    "auto_away_minutes": {
+      "type": "number",
+      "title": "Turn on after idle minutes",
+      "description": "Away Mode turns itself on after this many minutes with no keyboard or mouse use (Windows and macOS). 0 = off; 15 is a good start.",
+      "default": 0,
+      "min": 0,
+      "max": 240
     },
     "sessions": {
       "type": "string",
